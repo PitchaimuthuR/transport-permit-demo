@@ -56,7 +56,7 @@ header{background:linear-gradient(110deg,#102b5c,#183b78);color:white;box-shadow
 <div class="page"><main id="content"><div class="card state">Loading dispatch details…</div></main>
 <footer class="disclaimer">Demonstration page using manually maintained spreadsheet data. This page is not operated by or endorsed by a government department and does not independently validate permit authenticity or legal status.</footer></div>
 <script>
-const CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vQWIqqFdI_y5kK1uxQqcdmKKLfs4Q8_TYY9mQaiqg1FnBMUHaMav9wwEdpKd04bXTyfg0XZNcmaK__s/pub?gid=1078710315&single=true&output=csv";
+const API_URL="https://script.google.com/macros/s/AKfycbzKZNXWKQbfYH4SualIsZ8zQgVz2oIspOO7dg1Rdybqbfb7L3-OcQDrAbuAaVuZnMpA/exec";
 function parseCSV(s){const out=[];let row=[],v="",q=false;for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];if(c==='"'&&q&&n==='"'){v+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){row.push(v);v=""}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&n==='\n')i++;row.push(v);if(row.some(x=>x.trim()))out.push(row);row=[];v=""}else v+=c}row.push(v);if(row.some(x=>x.trim()))out.push(row);return out}
 const clean=s=>String(s??"").trim(),esc=s=>clean(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function get(r,...names){for(const n of names)if(r[n]!==undefined&&clean(r[n]))return clean(r[n]);return ""}
@@ -69,7 +69,7 @@ function render(r,id){
  const map=(loc&&dest)?`<iframe class="route-frame" title="Selected route map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?output=embed&saddr=${encodeURIComponent(loc)}&daddr=${encodeURIComponent(dest)}"></iframe>`:`<div class="routebox">Route map details are not available in this spreadsheet record.<br>Provide a mine location and destination to display a route map.</div>`;
  document.getElementById("content").innerHTML=`
  <div class="status ${state.key}"><div class="status-top"><span class="pill">${esc(state.label.toUpperCase())}</span><span class="expiry">● &nbsp; ${state.key==="expired"?"Validity period ended":state.key==="upcoming"?"Validity period has not started":"Permit validity information"}</span></div>
- <div class="statusline">✓ &nbsp; Dispatch record matched in the published sample sheet</div><div class="meta">Dispatch slip no.</div><div class="slip">${esc(slip)}</div><div class="statusline">${esc(mine)}${mine&&date?" &nbsp; | &nbsp; ":""}${esc(date)}</div></div>
+ <div class="statusline">✓ &nbsp; Dispatch record and verification token matched</div><div class="meta">Dispatch slip no.</div><div class="slip">${esc(slip)}</div><div class="statusline">${esc(mine)}${mine&&date?" &nbsp; | &nbsp; ":""}${esc(date)}</div></div>
  <div class="summary">
  <div class="card info"><div class="symbol">⛰️</div><div><div class="label">Mineral dispatched</div><div class="value">${esc(mineral||"—")}</div></div></div>
  <div class="card info"><div class="symbol">⚖️</div><div><div class="label">Dispatched quantity</div><div class="value">${esc(qty||"—")}${qty?" MT":""}</div></div></div>
@@ -81,11 +81,56 @@ function render(r,id){
  ${section("📄","Permit Credentials",[detail("Permit status",get(r,"Status")||state.label),detail("Valid from",from),detail("Valid until",until),detail("Calculated status",state.label)])}
  ${section("🏢","Lessee & Mine Details",[detail("Lessee / applicant name",get(r,"Lessee_Name","Lessee Name")),detail("Lessee member ID",get(r,"Lessee_ID","Lessee_Member_ID","Lessee ID")),detail("Mine code",mine),detail("District",get(r,"District")),detail("Taluk",get(r,"Taluk")),detail("Village",get(r,"Village"))],true)}</div>
  <section class="card"><div class="section-title">🗺️ Selected Route</div><div class="route">${map}<div class="legend"><span><i class="dot" style="background:#16a34a"></i>Mine / Start</span><span><i class="dot" style="background:#dc3545"></i>Destination</span></div><div class="routefoot">Mine location: ${esc(loc||"Not provided")} · Destination: ${esc(dest||"Not provided")}</div></div></section>
- <div class="card verify"><div><div class="timestamp">◷ &nbsp; Verification page viewed: ${new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</div><div class="signlabel">Data displayed from the published spreadsheet</div></div><div class="signature-area"><div class="signature"></div><div class="signlabel">Demonstration · No official signature or seal</div></div></div>`;
+ <div class="card verify"><div><div class="timestamp">◷ &nbsp; Verification page viewed: ${new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</div><div class="signlabel">Data retrieved from the DispatchData verification service</div></div><div class="signature-area"><div class="signature"></div><div class="signlabel">Demonstration · No official signature or seal</div></div></div>`;
  document.querySelectorAll(".accordion").forEach(b=>b.addEventListener("click",()=>{let p=b.parentElement;p.classList.toggle("open");b.setAttribute("aria-expanded",p.classList.contains("open")?"true":"false")}));
 }
-async function start(){const id=new URLSearchParams(location.search).get("id"),root=document.getElementById("content");if(!id){root.innerHTML='<div class="card state"><strong>Dispatch slip number missing</strong><br>Open this page using a QR code containing a dispatch slip number, for example <b>?id=DISPTEST0001</b>.</div>';return}
- try{const response=await fetch(CSV_URL,{cache:"no-store"});if(!response.ok)throw Error("Published sheet could not be reached.");const rows=parseCSV(await response.text());if(!rows.length)throw Error("No published rows were found.");const headers=rows[0].map(x=>clean(x).replace(/^\uFEFF/,""));const records=rows.slice(1).map(row=>Object.fromEntries(headers.map((h,i)=>[h,clean(row[i])])));const record=records.find(r=>get(r,"Dispatch_Slip_No","Dispatch Slip No")===id);if(!record){root.innerHTML='<div class="card state"><strong>Dispatch record not found</strong><br>No matching dispatch slip was found.<br>Reference: '+esc(id)+'</div>';return}render(record,id)}
- catch(e){root.innerHTML='<div class="card state"><strong>Unable to load dispatch details</strong><br>'+esc(e.message)+'<br>Check the published CSV link and its sharing settings.</div>'}}
+function jsonp(url){
+ return new Promise((resolve,reject)=>{
+  const callbackName="permitCallback_"+Date.now()+"_"+Math.floor(Math.random()*100000);
+  const script=document.createElement("script");
+  const timer=setTimeout(()=>{cleanup();reject(new Error("Verification service timed out."));},15000);
+  function cleanup(){clearTimeout(timer);delete window[callbackName];script.remove();}
+  window[callbackName]=(data)=>{cleanup();resolve(data);};
+  script.onerror=()=>{cleanup();reject(new Error("Could not connect to the verification service."));};
+  script.src=url+(url.includes("?")?"&":"?")+"callback="+encodeURIComponent(callbackName);
+  document.head.appendChild(script);
+ });
+}
+function normalizeDispatch(d){
+ return {
+  "Dispatch ID":d.dispatchId||"", "Status":d.status||"", "HSN Code":d.hsnCode||"",
+  "Dispatch Date & Time":d.dispatchDateTime||"", "Lessee ID":d.lesseeId||"",
+  "Mine Code":d.mineCode||"", "Lessee Name":d.lesseeName||"",
+  "District":d.district||"", "Taluk":d.taluk||"", "Village":d.village||"",
+  "Survey No / Extent":d.surveyNoExtent||"", "Mineral Name":d.mineralName||"",
+  "Bulk Permit No":d.bulkPermitNo||"", "Order Ref":d.orderRef||"",
+  "Dispatch Slip No":d.dispatchSlipNo||"", "Delivered To":d.deliveredTo||"",
+  "Vehicle No":d.vehicleNo||"", "Vehicle Type":d.vehicleType||"",
+  "Destination Address":d.destinationAddress||"", "Total Distance (Km)":d.totalDistanceKm||"",
+  "Travelling Date":d.travellingDate||"", "Required Time":d.requiredTime||"",
+  "Quantity (MT)":d.quantityMT||"", "Driver Name":d.driverName||"",
+  "Driver License No":d.driverLicenseNo||"", "Driver Phone":d.driverPhone||"",
+  "Via":d.via||"", "Authorized Person":d.authorizedPerson||"",
+  "Serial No":d.serialNo||"", "Lease Period":d.leasePeriod||"",
+  "Classification":d.classification||"", "Within Tamil Nadu":d.withinTamilNadu||"",
+  "Destination":d.destinationAddress||"", "Distance_KM":d.totalDistanceKm||"",
+  "Travel_Date":d.travellingDate||"", "Required_Time":d.requiredTime||"",
+  "Quantity_MT":d.quantityMT||"", "Vehicle_No":d.vehicleNo||"",
+  "Vehicle_Type":d.vehicleType||"", "Mineral":d.mineralName||"",
+  "Mine_Code":d.mineCode||"", "Dispatch_Date":d.dispatchDateTime||"",
+  "Serial_No":d.serialNo||"", "Lessee_Name":d.lesseeName||"",
+  "Lessee_ID":d.lesseeId||"", "Valid_From":"", "Valid_Until":""
+ };
+}
+async function start(){
+ const params=new URLSearchParams(location.search),id=params.get("id"),token=params.get("token"),root=document.getElementById("content");
+ if(!id||!token){root.innerHTML='<div class="card state"><strong>Invalid verification link</strong><br>This QR link must contain both a dispatch ID and verification token.</div>';return;}
+ try{
+  const url=API_URL+"?id="+encodeURIComponent(id)+"&token="+encodeURIComponent(token);
+  const result=await jsonp(url);
+  if(!result||result.ok!==true||!result.dispatch){root.innerHTML='<div class="card state"><strong>Dispatch record could not be verified</strong><br>'+esc(result&&result.error?result.error:"The verification service returned an unexpected response.")+'<br>Reference: '+esc(id)+'</div>';return;}
+  render(normalizeDispatch(result.dispatch),id);
+ }catch(e){root.innerHTML='<div class="card state"><strong>Unable to verify dispatch details</strong><br>'+esc(e.message)+'<br>Please try again later or contact the issuing office.</div>';}
+}
 start();
 </script></body></html>
