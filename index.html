@@ -153,9 +153,16 @@ function render(dispatch) {
   const via = show(dispatch.via);
   const within = show(dispatch.withinTamilNadu);
   const statusClass = state.key === "found" ? "" : state.key === "expired" ? "expired" : "unknown";
-  const routeContent = destination || via
-    ? `<div class="routebox"><strong>Route information</strong><br>${destination ? `Destination: ${esc(destination)}<br>` : ""}${via ? `Via: ${esc(via)}` : ""}<br><small>A verified origin location is not included in the API response, so a route map cannot be plotted accurately.</small></div>`
-    : `<div class="routebox">Route details are not available in this dispatch record.</div>`;
+const routeContent = dispatch.routeMapUrl
+  ? `<div class="routebox">
+       <img
+         src="${esc(dispatch.routeMapUrl)}"
+         alt="Selected route map"
+         style="width:100%;height:auto;display:block;border-radius:12px;"
+         loading="lazy"
+       >
+     </div>`
+  : `<div class="routebox">Route map is not available for this dispatch.</div>`;
 
   document.getElementById("content").innerHTML = `
     <div class="status ${statusClass}">
