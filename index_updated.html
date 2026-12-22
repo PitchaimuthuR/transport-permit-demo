@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b5c">
+<title>Mines & Minerals Dispatch Verification</title>
+<style>
+:root{font-family:Inter,Roboto,"Segoe UI",Arial,sans-serif;color:#172235;background:#f2f5f4;--navy:#102b5c;--navy2:#183c7a;--line:#e4e9ee;--muted:#718096;--blue:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;min-height:100vh}
+header{background:linear-gradient(112deg,#203f86 0%,#102a5b 100%);color:#fff;box-shadow:0 2px 9px #102b5c25}
+.head{max-width:1240px;min-height:82px;margin:auto;padding:12px 22px;display:flex;align-items:center;gap:15px}
+.gov-logo{width:48px;height:48px;object-fit:cover;border-radius:50%;border:2px solid #d8e5ee;background:#fff;flex:none}
+.brand{font-size:15px;font-weight:850;letter-spacing:.65px;text-transform:uppercase;line-height:1.22}
+.brand .sub{display:block;font-size:11px;letter-spacing:.4px;font-weight:750;margin-top:5px;color:#e4ebf7}
+.brand .gov{display:block;font-size:10px;letter-spacing:.35px;font-weight:650;margin-top:4px;color:#d3def0}
+.tag{margin-left:auto;border:1px solid #ffffff4d;background:#ffffff0b;border-radius:20px;padding:7px 12px;font-size:10px;white-space:nowrap}
+.page{max-width:1240px;margin:20px auto 34px;padding:0 22px}
+.status{background:linear-gradient(112deg,#e77a08 0%,#c65a00 100%);color:#fff;border:1px solid #ef9b36;border-radius:15px;padding:21px 20px 20px;margin-bottom:16px;box-shadow:0 5px 14px #9b530018}
+.status-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;background:#fff0d5;color:#854400;padding:8px 13px;border-radius:24px;font-size:13px;font-weight:900}
+.statusline{font-size:13px;margin:10px 0 12px;color:#fff8ed;font-weight:600}
+.expiry{display:inline-flex;align-items:center;gap:9px;background:#e64d18;color:white;border-radius:22px;padding:10px 15px;font-size:13px;font-weight:850;box-shadow:0 2px 5px #8c310022}
+.expiry .pulse{width:8px;height:8px;border-radius:50%;background:#ffb1a3;display:inline-block}
+.meta{font-size:11px;color:#ffe4c1;text-transform:uppercase;letter-spacing:.7px;margin-top:13px}
+.slip{font-size:23px;font-weight:950;letter-spacing:.2px;margin-top:4px;overflow-wrap:anywhere}
+.submeta{font-size:11px;color:#fff4e4;margin-top:8px}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.card{background:#fff;border:1px solid #e1e7e8;border-radius:13px;overflow:hidden;box-shadow:0 2px 7px #17223508}
+.info{display:flex;align-items:center;gap:16px;padding:18px 16px;min-height:91px}
+.symbol{width:34px;text-align:center;font-size:25px;flex:none}
+.label{font-size:11px;color:#718096;text-transform:uppercase;letter-spacing:.45px;margin-bottom:5px;font-weight:600}
+.value{font-size:17px;font-weight:850;overflow-wrap:anywhere;color:#172235}
+.info:nth-child(2) .value{color:#2862c9}
+.info:nth-child(3) .value{color:#b96b09}
+.sections{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px;align-items:start}
+.section{border-radius:14px}
+.accordion{width:100%;border:0;background:linear-gradient(100deg,#f4f8ff,#fff);color:#172235;text-align:left;padding:17px 18px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:850;cursor:pointer;min-height:62px}
+.accordion:hover{background:#eef5ff}
+.chev{margin-left:auto;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;background:#2563eb;color:#fff;font-size:21px;line-height:1;transition:transform .16s;flex:none}
+.section:not(.open) .chev{background:#f1f4f7;color:#526174;transform:rotate(180deg)}
+.panel{display:none;border-top:1px solid #e5ebf2;padding:7px 20px 12px}
+.section.open .panel{display:block}
+.detail{display:flex;flex-direction:column;gap:7px;padding:14px 2px 13px;border-bottom:1px solid #edf0f3;font-size:14px;line-height:1.4;min-width:0}
+.detail:last-child{border:0}
+.detail .key{color:#68788b;font-weight:600}
+.detail .val{text-align:right;color:#172235;font-weight:500;overflow-wrap:anywhere;min-width:0}
+.detail.highlight .val{display:block;background:#fff3c4;color:#91500b;font-weight:850;border-radius:5px;padding:7px 10px}
+.detail.blue .val{display:block;background:#dceaff;color:#1e4e9a;font-weight:850;border-radius:5px;padding:7px 10px}
+.detail.yesno .val{align-self:flex-end;background:#dcfce7;color:#16834b;border-radius:18px;padding:5px 12px;font-weight:850}
+.detail.good .val{color:#16a35a;font-weight:850}
+.detail.warn .val{color:#e83e73;font-weight:850}
+.detail.gold .val{color:#d59b00;font-weight:850}
+.section-title{font-size:19px;font-weight:900;padding:17px 18px;border-bottom:1px solid var(--line)}
+.route{padding:14px}
+.route-frame{width:100%;height:420px;border:0;border-radius:9px;background:#eef3f7}
+.routebox{min-height:180px;border-radius:9px;border:1px dashed #c3ccd7;background:#f8fafc;display:grid;place-items:center;text-align:center;padding:18px;color:#68798d;font-size:13px;line-height:1.65}
+.routefoot{font-size:11px;color:var(--muted);margin-top:10px}
+.legend{display:flex;gap:18px;margin:11px 2px 0;font-size:12px;color:#526174}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.verify{padding:22px 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;min-height:126px;margin-top:13px}
+.timestamp{display:inline-block;background:#f1f5f9;border:1px solid #e1e8ef;border-radius:22px;padding:11px 15px;font-size:12px;color:#526174}
+.signature-area{text-align:right}
+.signature{height:30px;width:145px;border-bottom:1px solid #cbd5e1;margin-left:auto}
+.signlabel{font-size:11px;color:#718096;margin-top:7px}
+.disclaimer{font-size:11px;line-height:1.55;color:#718096;text-align:center;padding:16px 12px;max-width:900px;margin:auto}
+.state{padding:35px 18px;text-align:center;font-size:14px;color:#526174;line-height:1.7}
+.status.valid{background:linear-gradient(112deg,#16834b 0%,#11653c 100%);border-color:#37a66b}
+.status.expired{background:linear-gradient(112deg,#e77a08 0%,#c65a00 100%);border-color:#ef9b36}
+.status.unknown{background:linear-gradient(112deg,#64748b 0%,#475569 100%);border-color:#94a3b8}
+@media(max-width:760px){
+ .head{min-height:72px;padding:10px 14px;gap:10px}.gov-logo{width:40px;height:40px}.brand{font-size:11px;letter-spacing:.35px}.brand .sub{font-size:9px;line-height:1.3}.brand .gov{font-size:8px}.tag{display:none}
+ .page{margin:12px auto 22px;padding:0 12px}
+ .status{padding:16px 14px 17px;margin-bottom:12px;border-radius:13px}
+ .pill{font-size:12px;padding:7px 11px}.statusline{font-size:12px;line-height:1.5;margin:10px 0 12px}.expiry{font-size:12px;padding:9px 12px;max-width:100%;white-space:normal}
+ .meta{font-size:10px;margin-top:13px}.slip{font-size:clamp(19px,5vw,23px)}.submeta{display:none}
+ .summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+ .info{min-height:88px;padding:12px 10px;gap:9px}.symbol{font-size:21px;width:26px}.label{font-size:9px;line-height:1.3;letter-spacing:.25px}.value{font-size:14px;line-height:1.35}
+ .sections{grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:12px}
+ .accordion{padding:13px 13px;min-height:58px;font-size:14px;gap:9px}.chev{width:32px;height:32px;font-size:19px}
+ .panel{padding:6px 14px 9px}
+ .detail{font-size:13px;gap:5px;padding:12px 1px 11px;line-height:1.45}.detail .key,.detail .val{font-size:13px}
+ .section-title{font-size:17px;padding:14px}.route{padding:10px}.route-frame{height:300px}.routebox{min-height:150px;padding:10px;font-size:12px}.routebox img{max-height: min(62vh,420px);object-fit:contain}
+ .legend{font-size:11px;gap:14px;flex-wrap:wrap}
+ .verify{padding:16px 14px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:16px;min-height:0}
+ .timestamp{font-size:10px;padding:9px 11px;max-width:100%;line-height:1.4}.signature-area{margin-top:0;text-align:left;width:100%}.signature{margin:0;width:135px}.signlabel{font-size:11px}
+}
+@media(max-width:420px){
+ .head{padding-left:11px;padding-right:11px}.brand{font-size:10px}.brand .sub{font-size:8px}.brand .gov{font-size:7px}
+ .page{padding:0 9px}.summary{grid-template-columns:1fr}.info{min-height:76px;padding:12px 13px}.symbol{width:30px;font-size:23px}.label{font-size:10px}.value{font-size:15px}
+ .detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}.detail .val{text-align:right}.detail.yesno .val{justify-self:end}.routebox img{max-height:52vh}
+}
+@media(min-width:761px) and (max-width:1050px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.routebox img{max-height:520px;object-fit:contain}}
+</style>
+</head>
+<body>
+<header><div class="head">
+<div class="gov-logo" aria-hidden="true" style="display:grid;place-items:center;color:#17365d;font-size:25px;font-weight:900">✓</div>
+<div class="brand">Mines &amp; Minerals<span class="sub">Dispatch Permit Verification</span><span class="gov">QR-based Public Information View</span></div>
+<div class="tag">Demonstration · API Verified</div>
+</div></header>
+<div class="page"><main id="content"><div class="card state">Loading dispatch details…</div></main>
+</div>
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzKZNXWKQbfYH4SualIsZ8zQgVz2oIspOO7dg1Rdybqbfb7L3-OcQDrAbuAaVuZnMpA/exec";
+const clean = value => String(value ?? "").trim();
+const esc = value => clean(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const show = value => clean(value) ? clean(value) : "";
+
+function detail(label, value, cls="") {
+  const v = show(value);
+  return v ? `<div class="detail ${cls}"><span class="key">${esc(label)}</span><span class="val">${esc(v)}</span></div>` : "";
+}
+function section(icon, title, items, open=false) {
+  const body = items.filter(Boolean).join("");
+  if (!body) return "";
+  return `<section class="card section ${open ? "open" : ""}"><button class="accordion" aria-expanded="${open}" type="button"><span>${icon}</span>${esc(title)}<span class="chev">${open ? "⌃" : "⌄"}</span></button><div class="panel">${body}</div></section>`;
+}
+function attachAccordionHandlers() {
+  document.querySelectorAll(".accordion").forEach(button => {
+    button.addEventListener("click", () => {
+      const panel = button.parentElement;
+      const willExpand = !panel.classList.contains("open");
+      document.querySelectorAll(".section").forEach(sectionEl => {
+        sectionEl.classList.remove("open");
+        const sectionButton = sectionEl.querySelector(".accordion");
+        if (sectionButton) {
+          sectionButton.setAttribute("aria-expanded", "false");
+          sectionButton.querySelector(".chev").textContent = "⌄";
+        }
+      });
+      if (willExpand) {
+        panel.classList.add("open");
+        button.setAttribute("aria-expanded", "true");
+        button.querySelector(".chev").textContent = "⌃";
+      }
+    });
+  });
+}
+function statusPresentation(rawStatus) {
+  const status = clean(rawStatus);
+  const normalized = status.toLowerCase();
+  if (/expired|inactive|invalid|revoked|cancelled|canceled/.test(normalized)) {
+    return {label: status || "Invalid Dispatch", key:"expired", verified:false};
+  }
+  if (/valid|active|approved/.test(normalized)) {
+    return {label: status, key:"found", verified:true};
+  }
+  return {label: status || "Record Found", key:"unknown", verified:true};
+}
+function render(dispatch) {
+  const state = statusPresentation(dispatch.status);
+  const slip = show(dispatch.dispatchSlipNo) || show(dispatch.dispatchId);
+  const mine = show(dispatch.mineCode);
+  const date = show(dispatch.dispatchDateTime);
+  const mineral = show(dispatch.mineralName);
+  const quantity = show(dispatch.quantityMT);
+  const vehicle = show(dispatch.vehicleNo);
+  const vehicleType = show(dispatch.vehicleType);
+  const distance = show(dispatch.totalDistanceKm);
+  const travelDate = show(dispatch.travellingDate);
+  const requiredTime = show(dispatch.requiredTime);
+  const destination = show(dispatch.destinationAddress);
+  const driver = show(dispatch.driverName);
+  const phone = show(dispatch.driverPhone);
+  const license = show(dispatch.driverLicenseNo);
+  const via = show(dispatch.via);
+  const within = show(dispatch.withinTamilNadu);
+  const statusClass = state.key === "found" ? "valid" : state.key === "expired" ? "expired" : "unknown";
+const routeContent = dispatch.routeMapUrl
+  ? `<div class="routebox">
+       <img
+         src="${esc(dispatch.routeMapUrl)}"
+         alt="Selected route map"
+         style="width:100%;height:auto;display:block;border-radius:12px;"
+         loading="lazy"
+       >
+     </div>`
+  : `<div class="routebox">Route map is not available for this dispatch.</div>`;
+
+  document.getElementById("content").innerHTML = `
+    <div class="status ${statusClass}">
+      <div class="status-top"><span class="pill">${esc(state.label)}</span></div>
+      <div class="statusline">${state.verified ? "✓ Dispatch record matched by ID and verification token" : "⚠ Dispatch status is not valid"}</div>
+      <div class="expiry"><i class="pulse"></i> ${state.verified ? "API verification successful" : "Please contact the issuing authority"}</div>
+      <div class="meta">Dispatch slip no:</div><div class="slip">${esc(slip || "—")}</div>
+    </div>
+    <div class="summary">
+      <div class="card info"><div class="symbol">⛰️</div><div><div class="label">Mineral Dispatched</div><div class="value">${esc(mineral || "—")}</div></div></div>
+      <div class="card info"><div class="symbol">⚖️</div><div><div class="label">Dispatched Quantity</div><div class="value">${esc(quantity || "—")}${quantity ? " MT" : ""}</div></div></div>
+      <div class="card info"><div class="symbol">🚚</div><div><div class="label">Vehicle Number</div><div class="value">${esc(vehicle || "—")}</div></div></div>
+      <div class="card info"><div class="symbol">📍</div><div><div class="label">Distance &amp; Required Time</div><div class="value">${esc(distance || "—")}${distance ? " km" : ""}${requiredTime ? " (" + esc(requiredTime) + ")" : ""}</div></div></div>
+    </div>
+    <div class="sections">
+      ${section("🚚","Vehicle & Transport Details",[
+        detail("Vehicle Registration",vehicle,"highlight"), detail("Vehicle Type",vehicleType), detail("Driver Name",driver),
+        detail("Driver Phone",phone), detail("Driver License No",license), detail("Travel Via Route",via),
+        detail("Dispatch Date & Time",date,"good"), detail("Distance (Km)",distance), detail("Travelling Date",travelDate),
+        detail("Required Time",requiredTime), detail("Destination",destination)
+      ],true)}
+      ${section("⛰️","Mineral & Consignee Details",[
+        detail("Mineral Name",mineral), detail("Dispatched Quantity",quantity ? quantity + " MT" : "","blue"),
+        detail("Delivered To",dispatch.deliveredTo), detail("Destination Address",destination), detail("Within Tamil Nadu",within,"yesno")
+      ])}
+      ${section("📜","Permit Credentials",[
+        detail("Dispatch ID",dispatch.dispatchId,"blue"), detail("HSN Code",dispatch.hsnCode),
+        detail("Bulk Permit Number",dispatch.bulkPermitNo), detail("Order Reference",dispatch.orderRef),
+        detail("Serial Number",dispatch.serialNo), detail("Permit Status",dispatch.status)
+      ])}
+      ${section("🏢","Lessee & Mine Details",[
+        detail("Lessee / Applicant Name",dispatch.lesseeName), detail("Lessee ID",dispatch.lesseeId),
+        detail("Mine Code",mine), detail("District",dispatch.district), detail("Taluk",dispatch.taluk),
+        detail("Village",dispatch.village), detail("Survey No / Extent",dispatch.surveyNoExtent),
+        detail("Lessee Address",dispatch.lesseeAddress), detail("Lease Period",dispatch.leasePeriod),
+        detail("Classification",dispatch.classification), detail("Authorized Person",dispatch.authorizedPerson)
+      ])}
+    </div>
+    <section class="card"><div class="section-title">🗺️ Selected Route</div><div class="route">${routeContent}<div class="legend"><span><i class="dot" style="background:#16a34a"></i>Start</span><span><i class="dot" style="background:#ef4444"></i>End (destination)</span></div></div></section>
+    <div class="card verify"><div><div class="timestamp">◷ &nbsp; Verification Checked: ${new Date().toLocaleString("en-IN",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}</div></div><div class="signature-area"><div class="signlabel">Assistant Director Signature &amp; Seal</div></div></div>`;
+  attachAccordionHandlers();
+}
+function showError(title, message) {
+  document.getElementById("content").innerHTML = `<div class="card state"><strong>${esc(title)}</strong><br>${esc(message)}</div>`;
+}
+function requestDispatch(id, token) {
+  return new Promise((resolve, reject) => {
+    const callbackName = "__permitApiCallback";
+    let finished = false;
+    const script = document.createElement("script");
+    const cleanup = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      script.remove();
+      try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+    };
+    const timer = setTimeout(() => { cleanup(); reject(new Error("The verification service did not respond in time. Please try again.")); }, 20000);
+    window[callbackName] = data => { cleanup(); resolve(data); };
+    script.onerror = () => { cleanup(); reject(new Error("Unable to connect to the verification service. Please try again later.")); };
+    const url = new URL(API_URL);
+    url.searchParams.set("id", id);
+    url.searchParams.set("token", token);
+    url.searchParams.set("callback", callbackName);
+    script.src = url.toString();
+    document.head.appendChild(script);
+  });
+}
+async function start() {
+  const params = new URLSearchParams(window.location.search);
+  const id = clean(params.get("id"));
+  const token = clean(params.get("token"));
+  if (!id || !token) {
+    showError("QR verification details missing", "Please scan the complete QR code containing both the dispatch ID and verification token.");
+    return;
+  }
+  try {
+    const response = await requestDispatch(id, token);
+    if (!response || response.ok !== true || !response.dispatch) {
+      showError("Dispatch verification failed", response && response.error ? response.error : "The dispatch record could not be verified. Please check the QR code.");
+      return;
+    }
+    if (clean(response.dispatch.dispatchId) !== id) {
+      showError("Dispatch verification failed", "The returned dispatch ID does not match the QR code.");
+      return;
+    }
+    render(response.dispatch);
+  } catch (error) {
+    showError("Unable to verify dispatch", error && error.message ? error.message : "An unexpected error occurred.");
+  }
+}
+start();
+</script>
+</body></html>
