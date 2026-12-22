@@ -44,14 +44,14 @@ header{background:linear-gradient(112deg,#203f86 0%,#102a5b 100%);color:#fff;box
 .section.open .panel{display:block}
 .detail{display:flex;flex-direction:column;gap:7px;padding:14px 2px 13px;border-bottom:1px solid #edf0f3;font-size:14px;line-height:1.4;min-width:0}
 .detail:last-child{border:0}
-.detail .key{color:#68788b;font-weight:600}
-.detail .val{text-align:right;color:#172235;font-weight:500;overflow-wrap:anywhere;min-width:0}
-.detail.highlight .val{display:block;background:#fff3c4;color:#91500b;font-weight:850;border-radius:5px;padding:7px 10px}
-.detail.blue .val{display:block;background:#dceaff;color:#1e4e9a;font-weight:850;border-radius:5px;padding:7px 10px}
-.detail.yesno .val{align-self:flex-end;background:#dcfce7;color:#16834b;border-radius:18px;padding:5px 12px;font-weight:850}
-.detail.good .val{color:#16a35a;font-weight:850}
-.detail.warn .val{color:#e83e73;font-weight:850}
-.detail.gold .val{color:#d59b00;font-weight:850}
+.detail .key{color:#68788b;font-weight:600;line-height:1.45}
+.detail .val{text-align:right;color:#172235;font-weight:650;overflow-wrap:anywhere;min-width:0;line-height:1.45}
+.detail.highlight .val{display:block;background:#fff3c4;color:#91500b;font-weight:800;border-radius:5px;padding:7px 10px}
+.detail.blue .val{display:block;background:#dceaff;color:#1e4e9a;font-weight:800;border-radius:5px;padding:7px 10px}
+.detail.yesno .val{justify-self:end;align-self:start;background:#dcfce7;color:#16834b;border-radius:18px;padding:5px 12px;font-weight:850}
+.detail.good .val{color:#16a35a;font-weight:800}
+.detail.warn .val{color:#e83e73;font-weight:800}
+.detail.gold .val{color:#d59b00;font-weight:800}
 .section-title{font-size:19px;font-weight:900;padding:17px 18px;border-bottom:1px solid var(--line)}
 .route{padding:14px}
 .route-frame{width:100%;height:420px;border:0;border-radius:9px;background:#eef3f7}
@@ -80,7 +80,7 @@ header{background:linear-gradient(112deg,#203f86 0%,#102a5b 100%);color:#fff;box
  .sections{grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:12px}
  .accordion{padding:13px 13px;min-height:58px;font-size:14px;gap:9px}.chev{width:32px;height:32px;font-size:19px}
  .panel{padding:6px 14px 9px}
- .detail{font-size:13px;gap:5px;padding:12px 1px 11px;line-height:1.45}.detail .key,.detail .val{font-size:13px}
+ .detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;font-size:13px;gap:9px;padding:12px 1px 11px;line-height:1.45}.detail .key,.detail .val{font-size:13px}
  .section-title{font-size:17px;padding:14px}.route{padding:10px}.route-frame{height:300px}.routebox{min-height:150px;padding:10px;font-size:12px}.routebox img{max-height: min(62vh,420px);object-fit:contain}
  .legend{font-size:11px;gap:14px;flex-wrap:wrap}
  .verify{padding:16px 14px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:16px;min-height:0}
@@ -89,7 +89,7 @@ header{background:linear-gradient(112deg,#203f86 0%,#102a5b 100%);color:#fff;box
 @media(max-width:420px){
  .head{padding-left:11px;padding-right:11px}.brand{font-size:10px}.brand .sub{font-size:8px}.brand .gov{font-size:7px}
  .page{padding:0 9px}.summary{grid-template-columns:1fr}.info{min-height:76px;padding:12px 13px}.symbol{width:30px;font-size:23px}.label{font-size:10px}.value{font-size:15px}
- .detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}.detail .val{text-align:right}.detail.yesno .val{justify-self:end}.routebox img{max-height:52vh}
+ .detail{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}.detail .val{text-align:right}.detail.yesno .val{justify-self:end}.routebox img{max-height:52vh}
 }
 @media(min-width:761px) and (max-width:1050px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.routebox img{max-height:520px;object-fit:contain}}
 </style>
@@ -107,6 +107,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzKZNXWKQbfYH4SualIsZ8z
 const clean = value => String(value ?? "").trim();
 const esc = value => clean(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const show = value => clean(value) ? clean(value) : "";
+const withUnit = (value, unit) => { const v = show(value); return !v ? "" : (new RegExp("\\b" + unit + "\\b", "i").test(v) ? v : v + " " + unit); };
 
 function detail(label, value, cls="") {
   const v = show(value);
@@ -188,9 +189,9 @@ const routeContent = dispatch.routeMapUrl
     </div>
     <div class="summary">
       <div class="card info"><div class="symbol">⛰️</div><div><div class="label">Mineral Dispatched</div><div class="value">${esc(mineral || "—")}</div></div></div>
-      <div class="card info"><div class="symbol">⚖️</div><div><div class="label">Dispatched Quantity</div><div class="value">${esc(quantity || "—")}${quantity ? " MT" : ""}</div></div></div>
+      <div class="card info"><div class="symbol">⚖️</div><div><div class="label">Dispatched Quantity</div><div class="value">${esc(withUnit(quantity, "MT") || "—")}</div></div></div>
       <div class="card info"><div class="symbol">🚚</div><div><div class="label">Vehicle Number</div><div class="value">${esc(vehicle || "—")}</div></div></div>
-      <div class="card info"><div class="symbol">📍</div><div><div class="label">Distance &amp; Required Time</div><div class="value">${esc(distance || "—")}${distance ? " km" : ""}${requiredTime ? " (" + esc(requiredTime) + ")" : ""}</div></div></div>
+      <div class="card info"><div class="symbol">📍</div><div><div class="label">Distance &amp; Required Time</div><div class="value">${esc(withUnit(distance, "km") || "—")}${requiredTime ? " (" + esc(requiredTime) + ")" : ""}</div></div></div>
     </div>
     <div class="sections">
       ${section("🚚","Vehicle & Transport Details",[
@@ -205,7 +206,7 @@ const routeContent = dispatch.routeMapUrl
       ])}
       ${section("📜","Permit Credentials",[
         detail("Dispatch ID",dispatch.dispatchId,"blue"), detail("HSN Code",dispatch.hsnCode),
-        detail("Bulk Permit Number",dispatch.bulkPermitNo), detail("Order Reference",dispatch.orderRef),
+        detail("Bulk Permit Number",dispatch.bulkPermitNo),
         detail("Serial Number",dispatch.serialNo), detail("Permit Status",dispatch.status)
       ])}
       ${section("🏢","Lessee & Mine Details",[
