@@ -34,7 +34,7 @@ header{background:linear-gradient(112deg,#203f86 0%,#102a5b 100%);color:#fff;box
 .value{font-size:17px;font-weight:650;overflow-wrap:anywhere;color:#172235}
 .info:nth-child(2) .value{color:#2862c9}
 .info:nth-child(3) .value{color:#b96b09}
-.sections{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;align-items:start}
+.sections{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px;align-items:start}
 .section{border-radius:14px}
 .accordion{width:100%;border:0;background:linear-gradient(100deg,#f4f8ff,#fff);color:#172235;text-align:left;padding:17px 18px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:850;cursor:pointer;min-height:62px}
 .accordion:hover{background:#eef5ff}
@@ -76,7 +76,7 @@ header{background:linear-gradient(112deg,#203f86 0%,#102a5b 100%);color:#fff;box
  .meta{font-size:11px;margin-top:13px}.slip{font-size:22px}.submeta{font-size:11px}
  .summary{grid-template-columns:1fr;gap:11px;margin-bottom:13px}
  .info{min-height:82px;padding:15px 16px;gap:15px}.symbol{font-size:25px;width:34px}.label{font-size:11px}.value{font-size:16px;font-weight:650}
- .sections{grid-template-columns:1fr;gap:11px;margin-bottom:13px}
+ .sections{grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:12px}
  .accordion{padding:16px 16px;min-height:68px;font-size:16px}.chev{width:38px;height:38px;font-size:23px}
  .panel{padding:8px 20px 12px}
  .detail{font-size:13px;gap:10px;padding:13px 2px}.detail .key{font-size:13px;flex:0 0 44%}.detail .val{font-size:13px;max-width:56%}.detail.highlight .val{display:block;width:100%;max-width:none;text-align:right}
@@ -115,12 +115,28 @@ function section(icon, title, items, open=false) {
 function attachAccordionHandlers() {
   document.querySelectorAll(".accordion").forEach(button => {
     button.addEventListener("click", () => {
-      const panel = button.parentElement;
-      panel.classList.toggle("open");
-      const expanded = panel.classList.contains("open");
-      button.setAttribute("aria-expanded", expanded ? "true" : "false");
-      button.querySelector(".chev").textContent = expanded ? "⌃" : "⌄";
-      const badge = button.querySelector(".accordion-state"); if (badge) badge.textContent = expanded ? "Active" : "Click to View";
+      const targetSection = button.closest(".section");
+      const willExpand = !targetSection.classList.contains("open");
+
+      document.querySelectorAll(".sections .section").forEach(sectionEl => {
+        sectionEl.classList.remove("open");
+        const sectionButton = sectionEl.querySelector(".accordion");
+        if (!sectionButton) return;
+        sectionButton.setAttribute("aria-expanded", "false");
+        const arrow = sectionButton.querySelector(".chev");
+        if (arrow) arrow.textContent = "⌄";
+        const badge = sectionButton.querySelector(".accordion-state");
+        if (badge) badge.textContent = "Click to View";
+      });
+
+      if (willExpand) {
+        targetSection.classList.add("open");
+        button.setAttribute("aria-expanded", "true");
+        const arrow = button.querySelector(".chev");
+        if (arrow) arrow.textContent = "⌃";
+        const badge = button.querySelector(".accordion-state");
+        if (badge) badge.textContent = "Active";
+      }
     });
   });
 }
@@ -209,7 +225,7 @@ const routeContent = dispatch.routeMapUrl
       ${section("⛰️","Mineral & Consignee Details",[
         detail("Mineral Name",mineral), detail("Dispatched Quantity",quantity ? quantity + " MT" : "","blue"),
         detail("Delivered To",dispatch.deliveredTo), detail("Destination Address",destination), detail("Within Tamil Nadu",within,"yesno")
-      ],true)}
+      ])}
       ${section("📜","Permit Credentials",[
         detail("Dispatch ID",dispatch.dispatchId,"blue"), detail("HSN Code",dispatch.hsnCode),
         detail("Bulk Permit Number",dispatch.bulkPermitNo), detail("Order Reference",dispatch.orderRef),
@@ -223,7 +239,7 @@ const routeContent = dispatch.routeMapUrl
         detail("Classification",dispatch.classification), detail("Authorized Person",dispatch.authorizedPerson)
       ])}
     </div>
-    <section class="card"><div class="section-title">🗺️ Selected Route</div><div class="route">${routeContent}</div></section>
+    <section class="card"><div class="section-title">🗺️ Selected Route</div><div class="route">${routeContent}<div class="legend"><span><i class="dot" style="background:#16a34a"></i>Start</span><span><i class="dot" style="background:#ef4444"></i>End (destination)</span></div></div></section>
     <div class="card verify"><div><div class="timestamp">◷ &nbsp; Verification Checked: ${new Date().toLocaleString("en-IN",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}</div><div class="signlabel">Details retrieved from the connected dispatch verification API.</div></div><div class="signature-area"><div class="signlabel">No digital signature or official seal is represented on this page.</div></div></div>`;
   attachAccordionHandlers();
   startExpiryTimer(dispatch);
