@@ -239,7 +239,7 @@ const routeContent = dispatch.routeMapUrl
         detail("Classification",dispatch.classification), detail("Authorized Person",dispatch.authorizedPerson)
       ])}
     </div>
-    <section class="card"><div class="section-title">🗺️ Selected Route</div><div class="route">${routeContent}<div class="legend"><span><i class="dot" style="background:#16a34a"></i>Start</span><span><i class="dot" style="background:#ef4444"></i>End (destination)</span></div></div></section>
+    <section class="card"><div class="section-title">🗺️ Selected Route</div><div class="route">${routeContent}<div class="legend"><span><i class="dot" style="background:#16a34a"></i>Start (mine)</span><span><i class="dot" style="background:#ef4444"></i>End (destination)</span></div></div></section>
     <div class="card verify"><div><div class="timestamp">◷ &nbsp; Verification Checked: ${new Date().toLocaleString("en-IN",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}</div><div class="signlabel">Details retrieved from the connected dispatch verification API.</div></div><div class="signature-area"><div class="signlabel">No digital signature or official seal is represented on this page.</div></div></div>`;
   attachAccordionHandlers();
   startExpiryTimer(dispatch);
