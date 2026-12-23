@@ -78,6 +78,47 @@ header{background:linear-gradient(112deg,#203f86 0%,#102a5b 100%);color:#fff;box
 .detail.warn .val{color:#e83e73;font-weight:750}
 .detail.gold .val{color:#d59b00;font-weight:850}
 
+/* Permit Credentials styling aligned with the client reference */
+.section.permit-credentials-section .detail .key{
+  color:#68788b;
+  font-weight:600;
+}
+.section.permit-credentials-section .detail .val{
+  color:#172235;
+  font-weight:500;
+}
+.section.permit-credentials-section .detail.permit-bulk .val{
+  color:#42669c;
+  font-weight:750;
+}
+.section.permit-credentials-section .detail.gold .val{
+  color:#d59b00;
+  font-weight:800;
+}
+.section.permit-credentials-section .detail.good .val{
+  color:#16a35a;
+  font-weight:800;
+}
+
+
+/* Lessee & Mine Details: match the client reference typography */
+.section.lessee-mine-section .detail .key{
+  color:#68788b;
+  font-weight:600;
+}
+.section.lessee-mine-section .detail .val{
+  color:#172235;
+  font-weight:500;
+}
+.section.lessee-mine-section .detail.lessee-name .val{
+  font-weight:750;
+}
+.section.lessee-mine-section .detail.mine-code .val{
+  color:#7b8798;
+  font-weight:750;
+}
+
+
 /* Mineral & Consignee Details: match client typography without affecting other sections */
 .mineral-consignee-section .detail .key{
   color:#68788b;
@@ -153,6 +194,25 @@ function detail(label, value, cls="") {
   const cleanLabel = String(label || "").replace(/\\s*:+\\s*$/, "");
   return v ? `<div class="detail ${cls}"><span class="key">${esc(cleanLabel)}:</span><span class="val">${esc(v)}</span></div>` : "";
 }
+function detailAlways(label, value, cls="") {
+  const v = show(value) || "—";
+  const cleanLabel = String(label || "").replace(/\s*:+\s*$/, "");
+  return `<div class="detail ${cls}"><span class="key">${esc(cleanLabel)}:</span><span class="val">${esc(v)}</span></div>`;
+}
+
+function formatHsnCode(value) {
+  const raw = show(value);
+  if (!raw) return "N/A";
+  // HSN is sourced from Sheet2!C5. Restore leading zeroes if Apps Script
+  // returned a numeric value rather than the original cell text.
+  if (/^\d+$/.test(raw) && raw.length < 7) return raw.padStart(7, "0");
+  return raw;
+}
+function permitQuantity(value) {
+  const raw = show(value);
+  if (!raw || /^(?:n\/?a|not available|-)$/i.test(raw)) return "N/A MT";
+  return /\bMT\b/i.test(raw) ? raw : `${raw} MT`;
+}
 function fieldValue(obj, names) {
   if (!obj) return "";
   const keys = Object.keys(obj);
@@ -224,7 +284,7 @@ function dispatchTimeGroup(startValue, expiryValue) {
 function section(icon, title, items, open=false) {
   const body = items.filter(Boolean).join("");
   if (!body) return "";
-  const sectionClass = title === "Mineral & Consignee Details" ? " mineral-consignee-section" : "";
+  const sectionClass = title === "Mineral & Consignee Details" ? " mineral-consignee-section" : (title === "Lessee & Mine Details" ? " lessee-mine-section" : (title === "Permit Credentials" ? " permit-credentials-section" : ""));
   return `<section class="card section${sectionClass} ${open ? "open" : ""}"><button class="accordion" aria-expanded="${open}" type="button"><span class="accordion-icon">${icon}</span><span class="accordion-title">${esc(title)}</span><span class="accordion-actions"><span class="accordion-state">${open ? "Active" : "Click to View"}</span><span class="chev">${open ? "⌃" : "⌄"}</span></span></button><div class="panel">${body}</div></section>`;
 }
 function attachAccordionHandlers() {
@@ -446,16 +506,36 @@ const routeContent = dispatch.routeMapUrl
         detail("Consignee Name",dispatch.deliveredTo), detail("Delivery Location",destination), detail("Within Tamil Nadu",within,"yesno")
       ])}
       ${section("📜","Permit Credentials",[
-        detail("Dispatch ID",dispatch.dispatchId,"blue"), detail("HSN Code",dispatch.hsnCode),
-        detail("Bulk Permit Number",dispatch.bulkPermitNo), detail("Order Reference",dispatch.orderRef),
-        detail("Serial Number",dispatch.serialNo), detail("Permit Status",dispatch.status)
+        detailAlways("Bulk Permit Number",fieldValue(dispatch,[
+          "bulkPermitNo","bulkPermitNumber","bulkPermit","Bulk Permit Number"
+        ]),"permit-bulk"),
+        detailAlways("HSN Code / DSR Challan",formatHsnCode(fieldValue(dispatch,[
+          "hsnCodeDsrChallan","hsnCodeOrDsrChallan","dsrChallan","hsnCode","HSN Code / DSR Challan"
+        ]))),
+        detailAlways("Total Approved Permit Qty",permitQuantity(fieldValue(dispatch,[
+          "totalApprovedPermitQty","totalApprovedQty","approvedPermitQty","approvedQuantity",
+          "permitApprovedQty","totalPermitQty","Total Approved Permit Qty"
+        ]))),
+        detailAlways("Used Permit Qty",permitQuantity(fieldValue(dispatch,[
+          "usedPermitQty","permitUsedQty","totalUsedPermitQty","usedQty","consumedPermitQty",
+          "utilizedPermitQty","Total Used Permit Qty"
+        ])),"gold"),
+        detailAlways("Remaining Balance Qty",permitQuantity(fieldValue(dispatch,[
+          "remainingBalanceQty","remainingPermitQty","permitBalanceQty","balancePermitQty",
+          "availablePermitQty","remainingQty","Remaining Balance Qty"
+        ])),"good")
       ])}
       ${section("🏢","Lessee & Mine Details",[
-        detail("Lessee / Applicant Name",dispatch.lesseeName), detail("Lessee ID",dispatch.lesseeId),
-        detail("Mine Code",mine), detail("District",dispatch.district), detail("Taluk",dispatch.taluk),
-        detail("Village",dispatch.village), detail("Survey No / Extent",dispatch.surveyNoExtent),
-        detail("Lessee Address",dispatch.lesseeAddress), detail("Lease Period",dispatch.leasePeriod),
-        detail("Classification",dispatch.classification), detail("Authorized Person",dispatch.authorizedPerson)
+        detail("Lessee / Applicant Name",dispatch.lesseeName,"lessee-name"),
+        detail("Lessee Member ID",fieldValue(dispatch,["lesseeId","lesseeMemberId","memberId"])),
+        detail("Minecode",mine,"mine-code"),
+        detail("District Name",dispatch.district),
+        detailAlways("Address",fieldValue(dispatch,[
+          "sheet2B8","sheet2AddressB8","lesseeAddressB8","lesseeNameAndAddress",
+          "lesseeAddress","address","applicantAddress","lessee_address","applicant_address",
+          "lesseeAddress1","addressLine","addressLine1","fullAddress","mailingAddress","addressOfLessee","B8"
+        ])),
+        detailAlways("PAN Number","CPMPM6960A")
       ])}
     </div>
     <section class="card"><div class="section-title">🗺️ Selected Route</div><div class="route">${routeContent}<div class="legend"><span><i class="dot" style="background:#16a34a"></i>Start (mine)</span><span><i class="dot" style="background:#ef4444"></i>End (destination)</span></div></div></section>
